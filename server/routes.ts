@@ -176,11 +176,11 @@ export async function registerRoutes(
 
     const message = JSON.stringify({ type: "snapshot", data: snapshot, timestamp: Date.now() });
 
-    for (const client of clients) {
+    clients.forEach((client) => {
       if (client.readyState === WebSocket.OPEN) {
         client.send(message);
       }
-    }
+    });
   }, 1000);
 
   return httpServer;

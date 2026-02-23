@@ -1,4 +1,4 @@
-import ss from "simple-statistics";
+import * as ss from "simple-statistics";
 
 export interface MetricPoint {
   timestamp: number;
