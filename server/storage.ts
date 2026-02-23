@@ -1,38 +1,67 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { pipelines, treatmentStages, type Pipeline, type InsertPipeline, type TreatmentStage, type InsertTreatmentStage } from "@shared/schema";
+import { eq, asc } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getPipelines(): Promise<Pipeline[]>;
+  getPipeline(id: string): Promise<Pipeline | undefined>;
+  createPipeline(pipeline: InsertPipeline): Promise<Pipeline>;
+  updatePipeline(id: string, pipeline: Partial<InsertPipeline>): Promise<Pipeline | undefined>;
+  deletePipeline(id: string): Promise<void>;
+
+  getStages(pipelineId: string): Promise<TreatmentStage[]>;
+  getStage(id: string): Promise<TreatmentStage | undefined>;
+  createStage(stage: InsertTreatmentStage): Promise<TreatmentStage>;
+  updateStage(id: string, stage: Partial<InsertTreatmentStage>): Promise<TreatmentStage | undefined>;
+  deleteStage(id: string): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getPipelines(): Promise<Pipeline[]> {
+    return db.select().from(pipelines);
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getPipeline(id: string): Promise<Pipeline | undefined> {
+    const [result] = await db.select().from(pipelines).where(eq(pipelines.id, id));
+    return result;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async createPipeline(pipeline: InsertPipeline): Promise<Pipeline> {
+    const [result] = await db.insert(pipelines).values(pipeline).returning();
+    return result;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async updatePipeline(id: string, pipeline: Partial<InsertPipeline>): Promise<Pipeline | undefined> {
+    const [result] = await db.update(pipelines).set(pipeline).where(eq(pipelines.id, id)).returning();
+    return result;
+  }
+
+  async deletePipeline(id: string): Promise<void> {
+    await db.delete(pipelines).where(eq(pipelines.id, id));
+  }
+
+  async getStages(pipelineId: string): Promise<TreatmentStage[]> {
+    return db.select().from(treatmentStages).where(eq(treatmentStages.pipelineId, pipelineId)).orderBy(asc(treatmentStages.orderIndex));
+  }
+
+  async getStage(id: string): Promise<TreatmentStage | undefined> {
+    const [result] = await db.select().from(treatmentStages).where(eq(treatmentStages.id, id));
+    return result;
+  }
+
+  async createStage(stage: InsertTreatmentStage): Promise<TreatmentStage> {
+    const [result] = await db.insert(treatmentStages).values(stage).returning();
+    return result;
+  }
+
+  async updateStage(id: string, stage: Partial<InsertTreatmentStage>): Promise<TreatmentStage | undefined> {
+    const [result] = await db.update(treatmentStages).set(stage).where(eq(treatmentStages.id, id)).returning();
+    return result;
+  }
+
+  async deleteStage(id: string): Promise<void> {
+    await db.delete(treatmentStages).where(eq(treatmentStages.id, id));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
