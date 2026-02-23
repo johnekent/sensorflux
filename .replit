@@ -42,3 +42,8 @@ waitForPort = 5000
 [agent]
 stack = "MOCKUP_JS"
 mockupState = "FULLSTACK"
+
+[userenv]
+
+[userenv.shared]
+ENCRYPTION_KEY = "2061ecfc5b27660a01b07e803decbc5d0401b4295e347931af102ca4f902e38e"

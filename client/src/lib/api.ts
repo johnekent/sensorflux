@@ -1,5 +1,3 @@
-import { queryClient } from "./queryClient";
-
 const BASE = "/api";
 
 async function fetchJSON(url: string, options?: RequestInit) {
@@ -34,6 +32,22 @@ export const api = {
       fetchJSON(`/stages/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
     delete: (id: string) =>
       fetchJSON(`/stages/${id}`, { method: "DELETE" }),
+  },
+  streams: {
+    list: () => fetchJSON("/streams"),
+    get: (id: string) => fetchJSON(`/streams/${id}`),
+    create: (data: any) =>
+      fetchJSON("/streams", { method: "POST", body: JSON.stringify(data) }),
+    update: (id: string, data: any) =>
+      fetchJSON(`/streams/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+    delete: (id: string) =>
+      fetchJSON(`/streams/${id}`, { method: "DELETE" }),
+    enable: (id: string) =>
+      fetchJSON(`/streams/${id}/enable`, { method: "POST" }),
+    disable: (id: string) =>
+      fetchJSON(`/streams/${id}/disable`, { method: "POST" }),
+    test: (id: string) =>
+      fetchJSON(`/streams/${id}/test`, { method: "POST" }),
   },
   metrics: {
     sensors: () => fetchJSON("/metrics/sensors"),

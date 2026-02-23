@@ -1,5 +1,10 @@
 import { db } from "./db";
-import { pipelines, treatmentStages, type Pipeline, type InsertPipeline, type TreatmentStage, type InsertTreatmentStage } from "@shared/schema";
+import {
+  pipelines, treatmentStages, metricStreams,
+  type Pipeline, type InsertPipeline,
+  type TreatmentStage, type InsertTreatmentStage,
+  type MetricStream, type InsertMetricStream
+} from "@shared/schema";
 import { eq, asc } from "drizzle-orm";
 
 export interface IStorage {
@@ -14,6 +19,12 @@ export interface IStorage {
   createStage(stage: InsertTreatmentStage): Promise<TreatmentStage>;
   updateStage(id: string, stage: Partial<InsertTreatmentStage>): Promise<TreatmentStage | undefined>;
   deleteStage(id: string): Promise<void>;
+
+  getStreams(): Promise<MetricStream[]>;
+  getStream(id: string): Promise<MetricStream | undefined>;
+  createStream(stream: InsertMetricStream & { encryptedCredentials?: any; hasCredentials?: boolean }): Promise<MetricStream>;
+  updateStream(id: string, data: Partial<MetricStream>): Promise<MetricStream | undefined>;
+  deleteStream(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -61,6 +72,29 @@ export class DatabaseStorage implements IStorage {
 
   async deleteStage(id: string): Promise<void> {
     await db.delete(treatmentStages).where(eq(treatmentStages.id, id));
+  }
+
+  async getStreams(): Promise<MetricStream[]> {
+    return db.select().from(metricStreams);
+  }
+
+  async getStream(id: string): Promise<MetricStream | undefined> {
+    const [result] = await db.select().from(metricStreams).where(eq(metricStreams.id, id));
+    return result;
+  }
+
+  async createStream(stream: InsertMetricStream & { encryptedCredentials?: any; hasCredentials?: boolean }): Promise<MetricStream> {
+    const [result] = await db.insert(metricStreams).values(stream).returning();
+    return result;
+  }
+
+  async updateStream(id: string, data: Partial<MetricStream>): Promise<MetricStream | undefined> {
+    const [result] = await db.update(metricStreams).set(data).where(eq(metricStreams.id, id)).returning();
+    return result;
+  }
+
+  async deleteStream(id: string): Promise<void> {
+    await db.delete(metricStreams).where(eq(metricStreams.id, id));
   }
 }
 

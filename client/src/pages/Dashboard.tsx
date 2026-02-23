@@ -4,8 +4,9 @@ import {
 } from 'recharts';
 import {
   Activity, Settings2, Plus, Zap, Filter, Save, PlayCircle, Layers, BellRing, Hexagon,
-  Wifi, WifiOff, Trash2, GripVertical
+  Wifi, WifiOff, Trash2, Radio
 } from 'lucide-react';
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
@@ -353,6 +354,12 @@ export default function Dashboard() {
             <span className="font-mono text-xs">{sensorIds.length} sensors</span>
           </div>
 
+          <Link href="/streams">
+            <Button variant="outline" size="sm" className="gap-2" data-testid="button-manage-streams">
+              <Radio className="w-4 h-4" />
+              Streams
+            </Button>
+          </Link>
           {!simulationRunning ? (
             <Button size="sm" className="gap-2" onClick={startSimulation} data-testid="button-start-simulation">
               <PlayCircle className="w-4 h-4" />
